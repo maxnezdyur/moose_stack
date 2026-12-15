@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Hydrate a moose_stack worktree that claude-gui made, the way /new-feature does after it
+# makes the worktrees: the shared conda env, MOOSE combined-opt hydrated from the canonical
+# seed, the clangd databases remapped, and specs/.factory-env written.
+#
+# Usage: hydrate-unit <worktree path>
+#
+# claude-gui runs it from the project's "hydrate" list, right after its "create" list made
+# the meta-repo worktree and the moose, blackbear and isopod worktrees under <path>:
+#   "hydrate": ["~/projects/moose_stack/scripts/hydrate-unit {path}"]
+#
+# It does steps 1 (the donor preflight), 4, 5 and 6 of
+# .claude/skills/new-feature/SKILL.md, and the .factory-env and gallery-exclude parts of
+# step 2. It never makes or removes a worktree or a branch. A failure leaves the worktree as
+# it is, for diagnosis, as /new-feature does; there is no cold-build fallback.
+
+set -euo pipefail
+
+META="$HOME/projects/moose_stack"
+HYD="$META/.claude/skills/new-feature/scripts/hydrate_moose_combined.py"
+DONOR="$META/moose"
+
+die() { echo "hydrate-unit: $*" >&2; exit 1; }
+say() { echo "hydrate-unit: $*"; }
+
+[[ $# -eq 1 ]] || die "usage: hydrate-unit <worktree path>"
+path="$(cd "$1" 2>/dev/null && pwd)" || die "no such folder: $1"
+[[ "$path" != "$META" ]] || die "refusing to hydrate the canonical checkout itself"
+[[ -d "$path/moose/.git" || -f "$path/moose/.git" ]] || die "$path/moose is not a worktree: run the project's create commands first"
+[[ -f "$HYD" ]] || die "the hydrate helper is missing: $HYD"
+
+env_file="$path/specs/.factory-env"
+set_key() {  # set_key <key> <value>: rewrite one line of specs/.factory-env
+  local tmp
+  tmp="$(mktemp)"
+  if [[ -f "$env_file" ]] && grep -q "^$1:" "$env_file"; then
+    sed "s|^$1:.*|$1: $2|" "$env_file" > "$tmp"
+  else
+    { [[ -f "$env_file" ]] && cat "$env_file"; echo "$1: $2"; } > "$tmp"
+  fi
+  mv "$tmp" "$env_file"
+}
+
+# 1. The env name and the donor preflight; keep its sha and lease.
+env_name="$(bash "$META/scripts/moose-env.sh" "$path")" || die "could not work out the conda env name"
+say "env: $env_name"
+pre="$(python3 "$HYD" preflight --donor "$DONOR" 2>&1)" || { echo "$pre" >&2; die "the donor preflight failed (a missing or stale donor manifest: refresh it with the helper's stamp command after a clean combined opt build)"; }
+echo "$pre"
+sha="$(sed -n 's/.*preflight passed: sha=\([0-9a-f]*\) .*/\1/p' <<<"$pre" | tail -n 1)"
+lease="$(sed -n 's/.*preflight passed: .* lease=\([^ ]*\) .*/\1/p' <<<"$pre" | tail -n 1)"
+[[ -n "$sha" && -n "$lease" ]] || die "could not read the sha and lease from the preflight output"
+
+# Step 2's parts that a claude-gui worktree lacks: the gallery kept out of git, and .factory-env.
+mkdir -p "$path/specs/gallery"
+exclude="$(git -C "$path" rev-parse --git-path info/exclude)"
+grep -qxF 'specs/gallery/' "$exclude" 2>/dev/null || echo 'specs/gallery/' >> "$exclude"
+[[ -f "$path/specs/gallery/gallery.md" ]] || echo "# Gallery: $(basename "$path")" > "$path/specs/gallery/gallery.md"
+if [[ ! -f "$env_file" ]]; then
+  cat > "$env_file" <<EOF
+feature: $(basename "$path")
+created: $(date +%Y-%m-%dT%H:%M:%S%z)
+env_name: $env_name
+env_reused: pending
+donor_sha: $sha
+donor_lease: $lease
+clangd: pending
+hydration: pending
+EOF
+fi
+
+# 4. The conda env: reused when present, made from the manifest lock otherwise.
+created="$(python3 "$HYD" create-env --donor "$DONOR" --target "$path/moose" --name "$env_name" --lease "$lease" 2>&1)" || {
+  echo "$created" >&2
+  set_key hydration "failed: create-env"
+  die "create-env failed (the unit's moose must sit at the donor's sha $sha, with a clean tracked tree)"
+}
+echo "$created"
+if grep -q "reusing shared locked environment" <<<"$created"; then set_key env_reused true; else set_key env_reused false; fi
+
+# 5. Hydrate MOOSE combined, inside the env.
+if bash "$META/scripts/conda-run.sh" -C "$path" -- python "$HYD" hydrate --donor "$DONOR" --target "$path/moose" --lease "$lease"; then
+  set_key hydration done
+else
+  set_key hydration "failed: hydrate"
+  die "hydration failed; the worktree is left as it is for diagnosis"
+fi
+
+# 6. clangd: remap the canonical compile databases and clone .cache.
+if [[ -f "$META/compile_commands.json" ]]; then
+  for f in compile_commands.json moose/test/compile_commands.json moose/modules/combined/compile_commands.json blackbear/compile_commands.json isopod/compile_commands.json; do
+    [[ -f "$META/$f" && -d "$(dirname "$path/$f")" ]] && sed "s|$META|$path|g" "$META/$f" > "$path/$f"
+  done
+  [[ -d "$META/.cache" && ! -e "$path/.cache" ]] && cp -c -R "$META/.cache" "$path/.cache"
+  set_key clangd done
+else
+  set_key clangd "skipped: no compile_commands.json in $META"
+fi
+
+say "done: $path hydrated from $sha (env $env_name). BlackBear and Isopod are worktreed but not hydrated or built."
