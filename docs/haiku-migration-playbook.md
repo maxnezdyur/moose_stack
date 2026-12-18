@@ -258,7 +258,7 @@ Archetypes and the default decision:
 | Writer with a mechanical gate | a docs writer whose page must build, a figure renderer | Opus for now | | Pilot on Haiku only if the gate catches content errors, not just build errors |
 | Test runner that captures gold | a verifier that builds, runs, classifies failures, writes gold on authorization | Opus | low | Gold capture is a lasting decision. Keep it off Haiku, or split capture into an Opus step first |
 | Authoring and judgment | implementer, code and AD reviewers, test writers that derive expected values, design and physics skills | Opus | high | A miss is silent |
-| Loop owner | a feature loop or campaign loop that spends Opus rounds or cluster hours | Opus | high | A misroute costs more than the orchestrator saves |
+| Loop owner | a feature loop that spends Opus rounds | Opus | high | A misroute costs more than the orchestrator saves |
 | Inline skill (no model key) | anything invoked from the main session | no change | | Run it as a Haiku session from a fresh launch when you want it cheap |
 | Headless automation | a launchd digest, a nightly report | pilot Haiku | high | Add `--fallback-model` to an Opus model; never cap its window with the env var; compare three to five runs against the old engine before you pin |
 
@@ -532,7 +532,7 @@ The system: 16 project agents and 21 skills for a MOOSE finite-element stack, a 
 | moose-test-runner | Opus low | Opus low, plus two rules | captures gold; stays off Haiku. Pilot later |
 | moose-dry-reviewer | Opus low | Opus low | semantic C++ equivalence |
 | implementer, code reviewer, AD reviewer, test writers, docs writer, figure | Opus | Opus | authoring and judgment |
-| feature loop, campaign loop | Opus | Opus | loop owners |
+| feature loop | Opus | Opus | loop owner |
 | research-loop reader, screener | Opus, Sonnet | Haiku high | extraction with an Opus verifier behind it; $185 to about $7 |
 | research-loop verifier, contrarian | Opus | Opus | the only check of meaning |
 | vault digest (launchd) | Codex default; Claude fallback on Opus via a stale binary | binary re-pinned; Claude engine on Haiku high with Opus fallback; trial before the skill pin | filing and extraction with a format gate |
@@ -596,7 +596,7 @@ const BATCHES = [
   { key: 'reviewers', files: ['.claude/agents/moose-completeness-reviewer.md','.claude/agents/moose-doc-reviewer.md','.claude/agents/moose-dry-reviewer.md','.claude/agents/moose-test-reviewer.md','.claude/agents/moose-code-reviewer.md','.claude/agents/moose-ad-reviewer.md','.claude/skills/moose-review-protocol/SKILL.md'] },
   { key: 'builders', files: ['.claude/agents/moose-implementer.md','.claude/agents/moose-test-writer.md','.claude/agents/moose-unit-test-writer.md','.claude/agents/moose-docs-writer.md','.claude/agents/moose-figure.md'] },
   { key: 'runners-scouts', files: ['.claude/agents/moose-scout.md','.claude/agents/moose-test-runner.md','.claude/skills/moose-run-tests/SKILL.md','.claude/skills/moose-params/SKILL.md','.claude/skills/compile-commands/SKILL.md','.claude/skills/moose-docs/SKILL.md'] },
-  { key: 'orchestrators', files: ['.claude/agents/moose-feature-loop.md','.claude/agents/moose-pr-reviewer.md','.claude/agents/campaign-loop.md','.claude/skills/moose-build/SKILL.md','.claude/skills/moose-pr-review/SKILL.md','.claude/skills/campaign/SKILL.md'] },
+  { key: 'orchestrators', files: ['.claude/agents/moose-feature-loop.md','.claude/agents/moose-pr-reviewer.md','.claude/skills/moose-build/SKILL.md','.claude/skills/moose-pr-review/SKILL.md'] },
   { key: 'planning-skills', files: ['.claude/skills/moose-blueprint/SKILL.md','.claude/skills/moose-grill/SKILL.md','.claude/skills/moose-input-writer/SKILL.md','.claude/skills/new-feature/SKILL.md','.claude/skills/moose-ship/SKILL.md','.claude/skills/civet-ci-failures/SKILL.md'] },
   { key: 'ops-skills', files: ['.claude/skills/handoff/SKILL.md','.claude/skills/moose-view/SKILL.md','.claude/skills/moose-code-standards/SKILL.md','.claude/skills/moose-doc-standards/SKILL.md','.claude/skills/moose-test-standards/SKILL.md','.claude/skills/moose-unit-test-standards/SKILL.md'] },
 ]
@@ -772,7 +772,6 @@ Save this as a file and pass its path to the workflow. Before you save it, chang
 - User CLAUDE.md rules: "When using workflows use opus subagents not fable." Git is the user's (background sessions never commit/push). Technical writing in ASD-STE100.
 - Project `~/projects/moose_stack/.claude/`: 16 agents, 21 skills, hooks (PostToolUse ascii check + blueprint render; SessionStart compact context re-injection). All 16 agents are `model: opus`. On 2026-10-01 the user moved 7 agents from `model: sonnet` to `model: opus` + `effort: low` (commit bf2b46b "agents: move sonnet agents to opus low, four opus-high agents to medium").
 - Agents (model/effort/tools):
-  - campaign-loop opus/medium (Read Grep Glob Bash Edit Write Agent SendMessage Task*)  - goal loop over campaigns
   - moose-feature-loop opus/high (Read Grep Glob Agent SendMessage Task*) - orchestrator for a feature build
   - moose-pr-reviewer opus/medium (Read Bash Agent) - review orchestrator; fans out bucket reviewers; scripts do snapshot/merge/post
   - moose-implementer opus/high (Edit Write Bash Agent) - writes C++
@@ -781,7 +780,7 @@ Save this as a file and pass its path to the workflow. Before you save it, chang
   - moose-scout opus/low (read-only search) - up to 3 cited matches
   - moose-test-runner opus/low (Bash Read Grep Glob) - builds/runs tests, classifies failures into routes
   - moose-test-writer opus/medium, moose-unit-test-writer opus/low, moose-docs-writer opus/medium, moose-figure opus/medium (330 lines; renders figures via scripts)
-- Skills with effort frontmatter: compile-commands low, handoff low, moose-docs low; moose-build medium, moose-pr-review medium, moose-ship medium, new-feature medium; campaign high, moose-blueprint high, moose-input-writer high, moose-view high. Global skills: commit (model: sonnet, effort medium), worktree low, explainer-video high.
+- Skills with effort frontmatter: compile-commands low, handoff low, moose-docs low; moose-build medium, moose-pr-review medium, moose-ship medium, new-feature medium; moose-blueprint high, moose-input-writer high, moose-view high. Global skills: commit (model: sonnet, effort medium), worktree low, explainer-video high.
 - Work vault (`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Work/.claude`): skills digest (116 lines, chief-of-staff pass, runs via launchd automation `work-digest.sh`), process-recordings (56 lines, mlx_whisper transcription + filing), obsidian-cli, obsidian-markdown. No agents. No model settings. Automation: com.maxnezdyur.work-digest.plist.
 - Usage mix (local stats-cache through 2026-09-17, cache reads dominate): fable-5 6.1B cache-read, opus-5 5.75B, opus-4-7 1.9B, fable-5-1 1.74B, sonnet-5 0.27B, haiku-4-5 0.004B. Haiku is essentially unused today. Output tokens: fable-5 24.7M, opus-5 20.4M, fable-5-1 15.5M.
 

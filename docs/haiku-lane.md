@@ -79,7 +79,7 @@ Legend: H = Haiku, O = Opus. "pilot" = switch on a scratch copy, adopt on the pa
 | moose-docs-writer | O medium | O | Class pages must state the residual and sign conventions |
 | moose-figure | O medium | O | $10 per month; a Haiku PNG check would fail correct mesh-only figures |
 | moose-implementer, moose-code-reviewer, moose-ad-reviewer | O high | O high | C++ and physics authoring, open-ended bug and AD review; a miss is silent |
-| moose-feature-loop, campaign-loop | O high, O medium | O | Orchestrators that spend implementer rounds and cluster hours; a misroute costs more than it saves |
+| moose-feature-loop | O high | O | Orchestrators that spend implementer rounds and cluster hours; a misroute costs more than it saves |
 | research-loop reader, screener | O, Sonnet | H high | Extraction with a verifier behind it; reader p90 44K. About $70 per month to about $2 |
 | research-loop verifier, contrarian | O | O | The only check of meaning; contrarian p50 220K |
 | Skills (compile-commands, moose-params, moose-docs, moose-view, civet-ci-failures, new-feature) | main session | no frontmatter change | A model key on an inline skill switches the whole session and re-caches it; a fork runs in the background and cannot ask you. Run them as Haiku sessions (section 9) when you want them cheap |
@@ -212,7 +212,6 @@ cd ~/projects/moose-worktrees/<f> && claude --model haiku --effort low -p "/comp
 cd ~/projects/moose_stack && claude --model haiku --effort high "/new-feature <name>"
 cd ~/projects/moose_stack && claude --model haiku --effort high "/moose-pr-review <N>"   # orchestrator on haiku; code and AD reviewers stay opus by frontmatter
 cd ~/projects/moose-worktrees/<f>/<sub> && claude --model haiku --effort high "/civet-ci-failures <PR or job URL>"   # triage only; fix in an Opus or Fable session
-claude --model haiku --effort medium "/loop 10m /campaign <id> run"   # polls runs you ticked; new, propose, learn stay in an Opus session
 alias work='cd "$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/Work" && claude --model claude-haiku-5-5 --effort high'   # after the section 10 trial passes
 ```
 
