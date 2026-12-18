@@ -32,8 +32,7 @@ In a campaign, the directory is `<dir>` and `<id>` is its basename. The file is
 `<dir>/handoff.md`, and these differences apply:
 
 - Seed from the same template, resolved under `<meta_repo>/.claude/skills/handoff/references/`
-  (`<meta_repo>` is the `meta_repo` key of `~/.config/moose-factory/config.toml`, fallback
-  `$HOME/projects/moose_stack`). Substitute `campaign:` for the `feature:` key and `<id>` for
+  (`<meta_repo>` is `$MOOSE_STACK`, fallback `$HOME/projects/moose_stack`). Substitute `campaign:` for the `feature:` key and `<id>` for
   every `<feature>`, and replace the paragraph under `# Handoff:` with: "One page that carries
   this campaign from one session to the next. The question and the queue are in `campaign.md`,
   the record is `LEDGER.md` and `FINDINGS.md`; this file duplicates neither."
@@ -66,7 +65,7 @@ per run of this skill. Never delete or edit a line that is already in an append-
 that turned out to be wrong earns a second line saying so. Keep the whole file under about 150 lines
 and link to evidence rather than pasting it; the full rules, including what a good Do-not-repeat line
 looks like, are in `references/handoff-rules.md`. Write the file with Edit or Write, in one pass, and
-never reorder the seven headings: `session-context.sh`, `/moose-build` and the factory board all read
+never reorder the seven headings: `session-context.sh` and `/moose-build` read
 them by name.
 
 ## Report
@@ -75,5 +74,4 @@ Three lines plus the diff. Say which sections were rewritten, how many lines wer
 which sections, and the new `sessions` count. Then show the change: `git -C <worktree-root> diff --
 specs/handoff.md` for a feature, or `git -C <dir> diff -- handoff.md` for a campaign, when the file is tracked, otherwise print each rewritten heading followed by every
 appended line verbatim. Close with the one-line reminder that the next session reads State and Next
-automatically, from the SessionStart hook and from
-`~/projects/moose-factory/Features/<feature>.md` (in a campaign, from the hook's campaign block).
+automatically, from the SessionStart hook (in a campaign, from the hook's campaign block).

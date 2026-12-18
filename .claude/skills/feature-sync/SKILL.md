@@ -70,9 +70,7 @@ request. These rules replace the steps above for `$W/moose`:
   It is the only way to move the chain:
 
   ```bash
-  cfg="${MOOSE_FACTORY_CONFIG:-$HOME/.config/moose-factory/config.toml}"
-  meta_repo="$(sed -n -e 's/[[:space:]]*#.*$//' -e 's/^[[:space:]]*meta_repo[[:space:]]*=[[:space:]]*//p' "$cfg" 2>/dev/null | head -n 1 | tr -d '"')"
-  meta_repo="${meta_repo:-$HOME/projects/moose_stack}"; meta_repo="${meta_repo/#\~/$HOME}"
+  meta_repo="${MOOSE_STACK:-$HOME/projects/moose_stack}"
   STACK="$meta_repo/scripts/stack"
   "$STACK" -C $W/moose sync
   ```

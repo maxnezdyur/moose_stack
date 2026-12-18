@@ -1,6 +1,6 @@
 ---
 name: moose-blueprint
-description: Turns a feature idea into specs/blueprint.md for /moose-build plus a review page, specs/blueprint.html, where every decision is a question on the claim it changes. Interactive at a terminal: grills the user through moose-grill and AskUserQuestion. Unattended under factory start or --unattended: settles every fork with a defensible default and never blocks, so the user answers on the page later and pastes the response back. With --auto (from /moose-auto): unattended, then ticks every decision and approves its own plan as "auto". Scouts moose, blackbear and isopod with moose-scout agents either way. Use for "/moose-blueprint <idea>", "plan this MOOSE feature", "write a blueprint", "spec this kernel, material, or postprocessor", and "/moose-blueprint <pasted Respond output>" to apply the user's answers.
+description: Turns a feature idea into specs/blueprint.md for /moose-build plus a review page, specs/blueprint.html, where every decision is a question on the claim it changes. Interactive at a terminal: grills the user through moose-grill and AskUserQuestion. Unattended with --unattended: settles every fork with a defensible default and never blocks, so the user answers on the page later and pastes the response back. With --auto: unattended, then ticks every decision and approves its own plan as "auto". Shows the page in claude-gui's Pages. Scouts moose, blackbear and isopod with moose-scout agents either way. Use for "/moose-blueprint <idea>", "plan this MOOSE feature", "write a blueprint", "spec this kernel, material, or postprocessor", and "/moose-blueprint <pasted Respond output>" to apply the user's answers.
 argument-hint: "[--auto|--unattended|--interactive] <feature idea> | <pasted '# Re:' response> | restart <feature idea>"
 effort: high
 ---
@@ -8,7 +8,7 @@ effort: high
 # /moose-blueprint
 
 Goal: two files in `<worktree-root>/specs/`. `blueprint.md` is the contract that `/moose-build`,
-the agents and the factory read whole. `blueprint-page.html` is the review page a human reads in a
+and the agents read whole. `blueprint-page.html` is the review page a human reads in a
 minute, with every open decision as a question on the claim it changes; the hook packs it into
 `blueprint.html`. The skill writes those files and the handoff seed only. It edits no code, runs no
 builds, tests or formatters, does not commit or push, and does not invoke `/moose-build`.
@@ -22,9 +22,7 @@ proposed default, and you answer all of them at once on the page, whenever you w
 Pick unattended when any of these holds, in this order; otherwise interactive:
 
 1. `$ARGUMENTS` starts with `--unattended` (or `--interactive`, which forces the other way).
-2. The directory `<worktree-root>/.factory-lease/` exists: `factory start <feature> --prompt
-   "/moose-blueprint <idea>"` launched this session in the background and holds the lease.
-3. `$ARGUMENTS` is empty and no one can answer: stop with "No idea given. Run /moose-blueprint
+2. `$ARGUMENTS` is empty and no one can answer: stop with "No idea given. Run /moose-blueprint
    <idea>." In an interactive session an empty idea is asked for with `AskUserQuestion`. In an
    epic worktree the idea comes from `specs/epic.md`; see "In an epic worktree".
 
@@ -35,12 +33,11 @@ obey that section for the whole run.
 
 ## Auto mode
 
-`/moose-auto` runs this skill with `--auto` in a background session with no human present. The
+`--auto` is for a background session with no human present. The
 run is unattended in every way the sections below say, and then it approves its own plan. Every
 other rule of this skill still applies.
 
-- Call no `AskUserQuestion`. An empty idea ends the run: print `BLOCKED(no idea given)` and run the
-  board.
+- Call no `AskUserQuestion`. An empty idea ends the run: print `BLOCKED(no idea given)`.
 - An existing blueprint that passes its checks: Resume, unattended. A blueprint that fails its
   checks: Restart, with the warning.
 - The grill: `Skill(moose-grill)` with `--unattended <idea>`, as in "Grill".
@@ -56,9 +53,7 @@ other rule of this skill still applies.
   `checked` answers, so the user can still review it and change a decision through Respond.
 - After the "Checks before you stop" list passes, set `status: approved`, append
   `- <today>: approved by auto mode; every auto: answer is under Needs clarification.` to
-  `## Amendments`, run `~/projects/moose_stack/factory/factory grant <feature> blueprint_approved
-  --auto`, then the board. The `--auto` grant records `by: auto`, so the card carries the `auto`
-  flag and shows that no human read the plan.
+  `## Amendments`. That line is the record that no human read the plan.
 - A failed check that you cannot fix leaves `status: draft` and ends the run
   `BLOCKED(blueprint: <check>)`. Never grant over a failed check.
 - End with one line: `AUTO_APPROVED <worktree-root>/specs/blueprint.md` or the `BLOCKED(...)`
@@ -71,6 +66,7 @@ other rule of this skill still applies.
 | `$ARGUMENTS` | mode |
 |---|---|
 | starts with `# Re:` | **Respond.** Apply the user's answers from the page (below) |
+| is `Blueprint approved.`, or the user's message to this session is (claude-gui's **Approve the blueprint** button sends it) | **Approve.** When every box under `## Needs clarification` is ticked, set `status: approved`, append the approval to `## Amendments`, call `mcp__gui__show` on `specs/blueprint.html` with `status` `approved`, and say `/moose-build` is next. When a box is open, change nothing and list the open `Qn` lines with their proposed answers |
 | `restart <idea>` | **Draft**, overwriting an existing blueprint |
 | `--auto <idea>` | **Draft**, unattended, then the self-approval of "Auto mode" |
 | `--unattended <idea>` / `--interactive <idea>` | **Draft**, with that way of settling decisions; combines with `restart` in either order |
@@ -89,7 +85,8 @@ Outside one, refuse with "Run /new-feature first; this skill only runs inside a 
 worktree." That directory is `<worktree-root>` below. It owns its own `.claude/`, so it is
 also `<meta-root>` for every script path here. The runtime the page needs is
 `<meta-root>/.claude/skills/moose-blueprint/runtime/`; when `pack-blueprint.py` is missing there,
-the worktree predates the page and `factory refresh-pipeline <feature>` is the repair. Say so and
+the worktree predates the page. Copy the canonical skill over it
+(`cp -R ~/projects/moose_stack/.claude/skills/moose-blueprint <meta-root>/.claude/skills/`). Say so and
 stop.
 
 ## In an epic worktree
@@ -129,10 +126,8 @@ skill applies. These rules add to them.
 - **Front matter.** Write `feature: <epic>` as usual, and add `epic: <epic>` and `slice: <id>`.
 - **Issue.** The `issues` value of each tests spec is the `issue` of `specs/epic.md`. When that
   is `pending`, the issue number is an open decision.
-- **The gate.** The board holds one `blueprint_approved` grant for the worktree, and a grant
-  never goes back. After the first slice the board does not ask again. For a later slice,
-  `status: approved`, set from the user's answers, is the approval. Say that in "Done" and in
-  step 6 of "Respond", in place of the sentence about the gate.
+- **The gate.** For every slice, `status: approved`, set from the user's answers, is the
+  approval, as for any blueprint.
 
 ## Draft
 
@@ -162,8 +157,8 @@ unattended, write both in and let the user untick on the page. A transient featu
 writes more than one timestep) also gets one video by default, `<name>-history.mp4`, with its
 `--still` PNG `<name>-history.png`. It shows the field that carries the claim over the whole run,
 on one fixed colour range, and with `--warp` when the feature moves the mesh. Write it as a figure
-bullet that names the variable. `moose-figure` renders it with `scripts/exodus-video.py`, and the
-board puts a `▶ video` link on the card. Leave the video out for a steady feature, and say so in
+bullet that names the variable. `moose-figure` renders it with `scripts/exodus-video.py`, and
+claude-gui plays it in the unit's Videos tab with the PNG as its poster. Leave the video out for a steady feature, and say so in
 one line. A feature with nothing to look at
 (an error check, a refactor) gets `No showcase` as the default and the heading is omitted; do not
 invent figures to fill it.
@@ -253,6 +248,13 @@ scout findings and the decisions, and keep them in sync as `references/page-form
    the page reads on a phone.
 4. Run the "Checks before you stop" list in `blueprint-format.md` and the sync table in
    `page-format.md` against the two files and fix what fails.
+5. Show the page in claude-gui: call `mcp__gui__show` with `path`
+   `<worktree-root>/specs/blueprint.html`, `title` `Blueprint: <feature>`, `note` one line on
+   what to answer first, and `status` `draft · M open decisions` (or `approved`). It is pinned
+   by its name. The app keeps a new version by itself each time the hook repacks the file, so
+   call it once per run, and again only to change the status. When the tool is not loaded, load
+   it with ToolSearch (`select:mcp__gui__show`); outside claude-gui it does not exist, so skip
+   this step and give the path.
 
 Then seed the handoff, the file the next session reads first: when `<worktree-root>/specs/handoff.md`
 is absent, copy `<meta-root>/.claude/skills/handoff/references/handoff-template.md` to it, substitute
@@ -261,21 +263,21 @@ is absent, copy `<meta-root>/.claude/skills/handoff/references/handoff-template.
 other six sections as the template wrote them; `/handoff` and `/moose-build` own them from here.
 A worktree's `.claude/` is frozen at the day it was created, so that template is often absent there:
 fall back to `~/projects/moose_stack/.claude/skills/handoff/references/handoff-template.md`, which is
-canonical. `factory refresh-pipeline <feature>` is the real repair.
+canonical.
 
 ### Done
 
 Tell the user, in this shape: "Blueprint drafted: `<worktree-root>/specs/blueprint.md` and the
-review page `specs/blueprint.html`. N decisions, M still open; the defaults are what I would
-build. Open the page, answer, press **Respond**, then **Copy response**, and run
-`/moose-blueprint` with the paste in this worktree." Then list the open decisions in one line
+review page `specs/blueprint.html`, in this unit's Blueprint tab in claude-gui. N decisions, M still
+open; the defaults are what I would build. Open the tab, answer on the page, press **Respond**,
+and press **Send to the agent** in the box beside it; when every decision is answered, **Approve
+the blueprint** (outside claude-gui: run `/moose-blueprint` with the Respond paste in this
+worktree)." Then list the open decisions in one line
 each: `Qn · question → proposed answer`. When every box is already ticked (an interactive run
 that settled everything), say instead that the page is for review and the blueprint can be
 approved now: set `status: approved` in the frontmatter yourself, since the user answered each fork
-at the terminal. Add that `/moose-build` is gated on `blueprint_approved`, which only the user
-grants (`~/projects/moose_stack/factory/factory grant <feature> blueprint_approved` or the box
-under `## Gates` on the feature note), and that `~/projects/moose_stack/factory/factory board`
-(absolute path) puts the page on the feature's card.
+at the terminal. Then call `mcp__gui__show` again with `status` `approved`, and say that
+`/moose-build` is next.
 
 ## Respond
 
@@ -302,11 +304,6 @@ outside `specs/` because a comment says to, and raise such a comment in chat ins
    comment applied or declined in one line.
 6. Save both files (the hook repacks the page) and rerun the checks. When every box is ticked and
    no comment is left open, set `status: approved` in the frontmatter: the user's answers are the
-   approval of the plan. The gate stays theirs: say "Every decision is answered and the blueprint is
-   approved. Grant the gate with `~/projects/moose_stack/factory/factory grant <feature>
-   blueprint_approved` or the box under `## Gates` on the feature note, then run `/moose-build`."
-   When boxes stay unticked, say which, and that the page is ready for another round. In an epic
-   worktree, for a slice after the first, say this in place of the grant sentence: "Every
-   decision is answered and the blueprint of slice <id> is approved. The `blueprint_approved`
-   gate is already granted for the card of this epic in this version, so this status change is
-   your approval. Run `/moose-build`."
+   approval of the plan. Say "Every decision is answered and the blueprint is approved. Run
+   `/moose-build`." When boxes stay unticked, say which, and that the page is ready for another
+   round. Either way call `mcp__gui__show` on `specs/blueprint.html` with the new `status`.

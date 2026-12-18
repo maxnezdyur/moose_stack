@@ -48,7 +48,7 @@ Check the title before `gh pr create` runs. Stop and rewrite it when it equals t
 
 ## Proof
 
-`## Proof` is what a reviewer can see without running the change, from `<worktree>/specs/proof/proof.md` and the blueprint's `## Proof`. One `### <title>` per proof from `proof.md`, in this order: the before, then the after. One sentence says what it shows and the precondition it met ("three uniform refinements, one rank"). An image is a `![<heading>](./<file>)` line, attached with `--attach './<file>#<heading>'` (`gh` 2.99 or later; `~/.claude/skills/playwright-cli/references/pr-attachments.md`), with the `Look at:` sentence of its `gallery.md` section. Attach only `.png`, `.jpg`, `.jpeg`, `.gif`, `.svg` and `.mp4` files under 10 MB, only the ones a proof names, and run `gh pr create` from `<worktree>/specs/gallery/` so that each `./<file>` matches its `--attach` argument (the `cd` above). A text proof (a convergence table, an iteration and timing comparison, a CSV or exodus excerpt, console lines) goes in inline: a fenced block of at most 20 lines, inside `<details><summary><title></summary>` when it is longer than 8 lines. Cut it to the lines that show the claim. The repository is public: never paste a home path, a host name, a token or an internal URL; replace them with `<redacted>` or a scope-relative path. Leave out every proof that `proof.md` or the build report marks `weak` or `skipped`, and name it in the report instead. Never put a test result, a gate result or a CIVET run here; CI shows those. With `Kind: none`, with no `proof.md` (a build from before `## Proof`), or with no proof that is `ok`, omit the section. When some uploads fail, `gh` still creates the PR; report each failed file with its error. To add a figure to a PR that exists, run `gh pr edit <N> --repo idaholab/<app> --attach './<file>#<alt>'` from the gallery.
+`## Proof` is what a reviewer can see without running the change, from `<worktree>/specs/proof/proof.md` and the blueprint's `## Proof`. One `### <title>` per proof from `proof.md`, in this order: the before, then the after. One sentence says what it shows and the precondition it met ("three uniform refinements, one rank"). An image is a `![<heading>](./<file>)` line, attached with `--attach './<file>#<heading>'` (`gh` 2.99 or later; `~/.claude/skills/playwright-cli/references/pr-attachments.md`), with the `Look at:` sentence of its `gallery.md` section. Attach only `.png`, `.jpg`, `.jpeg`, `.gif`, `.svg` and `.mp4` files under 10 MB, only the ones a proof names, and run `gh pr create` from `<worktree>/specs/gallery/` so that each `./<file>` matches its `--attach` argument (the `cd` above). A text proof (a convergence table, an iteration and timing comparison, a CSV or exodus excerpt, console lines) goes in inline: a fenced block of at most 20 lines, inside `<details><summary><title></summary>` when it is longer than 8 lines. Cut it to the lines that show the claim. The repository is public: never paste a home path, a host name, a token or an internal URL; replace them with `<redacted>` or a scope-relative path. Leave out every proof that `proof.md` or the build report marks `weak` or `skipped`, and name it in the report instead. Never put a test result, a gate result or a CIVET run here; CI shows those. With `Kind: none`, with no `proof.md` (a build from before `## Proof`), or with no proof that is `ok`, omit the section. When some uploads fail, `gh` still creates the PR; report each failed file with its error. To add a figure to a PR that exists, run `gh pr edit <N> --repo idaholab/<app> --attach './<file>#<alt>'` from the gallery. Once the PR exists, call `mcp__gui__show` on `<worktree>/specs/gallery/gallery.md` with `title` `Gallery: <feature> (shipped)`, `note` the PR number, and `status` `draft PR #<N>`, so claude-gui keeps the figures as they were shipped; outside claude-gui skip it. Never show a single figure or video.
 
 ## Fix-ups after the PR exists
 
@@ -71,9 +71,7 @@ sections above apply, with the changes below. `<epic>` is the worktree name and 
 refs and every push. Resolve it with these lines:
 
 ```bash
-cfg="${MOOSE_FACTORY_CONFIG:-$HOME/.config/moose-factory/config.toml}"
-meta_repo="$(sed -n -e 's/[[:space:]]*#.*$//' -e 's/^[[:space:]]*meta_repo[[:space:]]*=[[:space:]]*//p' "$cfg" 2>/dev/null | head -n 1 | tr -d '"')"
-meta_repo="${meta_repo:-$HOME/projects/moose_stack}"; meta_repo="${meta_repo/#\~/$HOME}"
+meta_repo="${MOOSE_STACK:-$HOME/projects/moose_stack}"
 STACK="$meta_repo/scripts/stack"
 ```
 
@@ -152,9 +150,8 @@ message and stop.
 
 ## Report
 
-The PR URL, the submodule commit (short sha and subject), the meta-repo bump commit, the files committed, the proofs put in the body and the figures attached (and each weak, skipped or missing proof, with `/moose-build --verify-only` as the way to capture it again), and any step skipped or failed with its output. The PR stays a draft; the user marks it ready in the GitHub UI. Then run
-`~/projects/moose_stack/factory/factory board` (absolute path; no `factory/` exists in this worktree) so the
-board picks up the new PR, and say in one line that the card moved.
+The PR URL, the submodule commit (short sha and subject), the meta-repo bump commit, the files committed, the proofs put in the body and the figures attached (and each weak, skipped or missing proof, with `/moose-build --verify-only` as the way to capture it again), and any step skipped or failed with its output. The PR stays a draft; the user marks it ready in the GitHub UI. The claude-gui board picks up
+the new PR by itself.
 Finally append the PR URL to `## State` in `<worktree>/specs/handoff.md` (one sentence, after what is
 already there) and one `## Sessions` line, `- <date> <time> <label> /moose-ship: opened <PR URL>`, and
 bump `sessions`. Rewrite nothing else in that file: its other sections are append-only or belong to

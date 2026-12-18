@@ -60,5 +60,4 @@ and the link does not.
 | `campaign-loop` | before it returns any status | the same sections as `/campaign learn`, plus one Sessions line per loop invocation |
 
 Read back: the `session-context.sh` SessionStart hook prints State and Next at the start of every
-session in the worktree, and `factory board` projects State, Next and the last three Do-not-repeat
-lines onto the feature card, so the file is read even when nobody opens it.
+session in the worktree, so the file is read even when nobody opens it.

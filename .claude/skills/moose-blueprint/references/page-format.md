@@ -7,7 +7,7 @@ reader answers on the page, presses **Respond**, and pastes one markdown answer 
 `/moose-blueprint`. `specs/blueprint.html` is the packed copy the hook writes: self-contained, no
 network, opens from `file://` in Safari and in Obsidian's HTML Reader. Never edit the packed file.
 
-`blueprint.md` stays the contract that agents and the factory read. The page says the same things
+`blueprint.md` stays the contract that agents read. The page says the same things
 to a human, and the two are written from the same facts in one sitting. Block syntax is in
 `blocks.md`; `example-blueprint-page.html` is a full page for the `example-blueprint.md` feature.
 Copy its shape.

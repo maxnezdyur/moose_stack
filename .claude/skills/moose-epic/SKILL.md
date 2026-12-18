@@ -28,9 +28,7 @@ stack script. It builds nothing and it marks no PR ready.
 makes. Resolve it by absolute path, because a worktree has no `scripts/stack` of its own:
 
 ```bash
-cfg="${MOOSE_FACTORY_CONFIG:-$HOME/.config/moose-factory/config.toml}"
-meta_repo="$(sed -n -e 's/[[:space:]]*#.*$//' -e 's/^[[:space:]]*meta_repo[[:space:]]*=[[:space:]]*//p' "$cfg" 2>/dev/null | head -n 1 | tr -d '"')"
-meta_repo="${meta_repo:-$HOME/projects/moose_stack}"; meta_repo="${meta_repo/#\~/$HOME}"
+meta_repo="${MOOSE_STACK:-$HOME/projects/moose_stack}"
 STACK="$meta_repo/scripts/stack"
 ```
 
@@ -95,8 +93,9 @@ worktree."
 
 - `status`, `next` and `fix` need `specs/epic.md`. Without it, refuse: "No epic here. Run
   `/moose-epic new <idea>`."
-- `next` and `fix` change files. Refuse them when `<worktree-root>/.factory-lease` names a live
-  session that is not this one. Print that the workspace is held and stop.
+- `next` and `fix` change files. Refuse them when `<worktree-root>/.claude-gui-lease` names a
+  live session that is not this one, or an action of claude-gui (the stack script makes the same
+  check). Print that the workspace is held and stop.
 - Refuse `fix` also while a `moose-feature-loop` that this session started for `/moose-build` is
   running. The loop and its children change the same tree. Wait for its terminal status.
 
@@ -132,7 +131,6 @@ Read `references/epic-format.md` first. It holds the format, the six cut tests a
    `~/projects/moose_stack/.claude/skills/handoff/references/handoff-template.md`). Put the epic
    name in place of `<feature>`, set `updated` to today and `sessions: 1`. Write `## State` (the
    number of slices; no slice is built) and `## Next` (the first step is `/moose-epic next`).
-10. Run `~/projects/moose_stack/factory/factory board`.
 
 Tell the user: the path of `specs/epic.md`, the rows in one line each, each related feature, and
 the next step. The next step is to read the plan and then run `/moose-epic next`, which starts
@@ -168,7 +166,7 @@ the blueprint of the first slice.
 | `specs/blueprint.md` has `status: approved` | `/moose-build` |
 | `specs/blueprint.md` has `status: built` and its slice has no ref | `/moose-ship` |
 | The slice of `specs/blueprint.md` has a ref, or no blueprint exists, and a planned row remains | `/moose-epic next` |
-| Each row is merged | Close the epic issue by hand. Run `~/projects/moose_stack/factory/factory board` before a teardown: each board run copies `specs/epic.md` and `specs/slices/` into `Artifacts/<epic>/`, and the teardown refuses when a file has no copy. |
+| Each row is merged | Close the epic issue by hand. `specs/` is not tracked: copy `specs/epic.md` and `specs/slices/` somewhere you keep before you remove the worktree. |
 
 ## Mode `next`
 
@@ -231,7 +229,6 @@ the blueprint of the first slice.
    the "a user can" sentence, the tests that prove it, each seam it uses (the contract and the
    owner), each seam it must add, and each cross-slice decision that applies. `/moose-blueprint`
    reads `specs/epic.md` itself and writes `epic:` and `slice:` into the blueprint front matter.
-8. Run `~/projects/moose_stack/factory/factory board`.
 
 ## Mode `fix <id>`
 
@@ -305,8 +302,7 @@ A change to the slice that is built now needs no fix mode: edit the working tree
     `(REWRITE)` for a force push, and `(new)` or `(fast-forward)` otherwise. When the push refuses because a rewrite goes to a pull request in review,
     follow "The `--yes` flag" above.
 12. Run `"$STACK" -C <moose> unpark`.
-13. Append one `## Sessions` line to the handoff and run
-    `~/projects/moose_stack/factory/factory board`.
+13. Append one `## Sessions` line to the handoff.
 
 Report: the slice, squashed or appended, the files, the proof lines, the test counts and the gate
 results, the refs pushed (or "not pushed"), and each step that failed with its output.
@@ -358,4 +354,3 @@ the rule is in the skill.
 | `/moose-build` | Takes the diff base from `stack base`, so each gate and the review read one slice. |
 | `/moose-ship` | Makes the slice commit, seals it, and opens the draft PR when a place is free. |
 | `/feature-sync` | Reports drift. Offers no rebase of `moose`. |
-| `/moose-auto` | Does not run an epic. |

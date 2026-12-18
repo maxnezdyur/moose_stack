@@ -686,8 +686,13 @@ class Ctx:
                      recovery)
 
     def require_lease_free(self):
-        """Refuse while another live session holds <worktree>/.factory-lease."""
-        d = self.root / ".factory-lease"
+        """Refuse while another live session holds <worktree>/.claude-gui-lease.
+
+        claude-gui writes the lease when it starts an agent in the unit: `agentId` is
+        the background job id and `sessionId` the conversation, each matched against
+        ~/.claude/sessions/*.json. An `action` key is the app itself at work (checks,
+        removing the worktree), which no session file names."""
+        d = self.root / ".claude-gui-lease"
         if not d.exists():
             return
         f = d / "lease.json" if d.is_dir() else d
@@ -697,11 +702,15 @@ class Ctx:
                 rec = {}
         except (OSError, ValueError):
             rec = {}
+        stop = "stop the agent of %s on its unit page in claude-gui" % self.root.name
+        action = rec.get("action")
+        if isinstance(action, dict) and action.get("kind"):
+            raise Refuse("claude-gui holds this worktree for an action (%s since %s)"
+                         % (action.get("kind"), action.get("startedAt") or "?"),
+                         "wait for the action to finish on the unit page in claude-gui")
         owners = set()
-        if isinstance(rec.get("pid"), int):
-            owners.add(rec["pid"])
         home = Path(os.environ.get("STACK_CLAUDE_HOME", str(Path.home() / ".claude")))
-        sid, bg = str(rec.get("session_id") or ""), str(rec.get("bg_id") or "")
+        sid, job = str(rec.get("sessionId") or ""), str(rec.get("agentId") or "")
         try:
             for path in (home / "sessions").glob("*.json"):
                 try:
@@ -711,22 +720,21 @@ class Ctx:
                 if not isinstance(data, dict) or not isinstance(data.get("pid"), int):
                     continue
                 if (sid and str(data.get("sessionId") or "") == sid) or \
-                        (bg and str(data.get("jobId") or "") == bg):
+                        (job and str(data.get("jobId") or "") == job):
                     owners.add(data["pid"])
         except OSError:
             pass
-        release = "~/projects/moose_stack/factory/factory release %s" % self.epic
-        if not owners:
-            raise Refuse("%s exists and names no owner process. Unknown is not gone." % d, release)
+        if not owners and not (sid or job):
+            raise Refuse("%s exists and names no session. Unknown is not gone." % d, stop)
         if owners & _ancestors():
             return
         alive = sorted(p for p in owners if _alive(p))
         if alive:
             raise Refuse("another session holds the lease on this worktree (pid %s)"
                          % ", ".join(str(p) for p in alive),
-                         "wait for that session, or stop it: ~/projects/moose_stack/factory/"
-                         "factory stop %s" % self.epic)
-        warn("warning: %s is stale (owner gone); clear it with `%s`" % (d, release))
+                         "wait for that session, or " + stop)
+        warn("warning: %s is stale (its session is gone); claude-gui clears it at the "
+             "next start in the unit" % d)
 
     def require_writable(self, first_seal=False):
         """What every writing verb checks first: an epic, and no foreign lease."""

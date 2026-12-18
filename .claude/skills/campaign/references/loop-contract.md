@@ -67,7 +67,7 @@ Spawn `moose-figure` once per stale group, and wake it with SendMessage on later
 prompt carries the gallery directory `<dir>/gallery/` in place of `<worktree-root>/specs/gallery/`,
 the source (the `qoi.json` files of the group's runs, or a kept output under a run directory),
 the figure list (`<file>: <what it shows and which finding it backs>`), and the size cap (5 MB).
-The page is `<dir>/gallery/gallery.md` in the factory's format:
+The page is `<dir>/gallery/gallery.md` in the feature gallery's format:
 
 ```
 # Gallery: <id>

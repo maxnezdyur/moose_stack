@@ -57,8 +57,8 @@ tests in the class `Names` that state the name on purpose.
 | `Push` | A push is all or nothing. A lease with an explicit SHA protects a foreign commit, also after a fetch. A slice that only moved is not pushed. |
 | `MergeAndSync` | A merged slice keeps its SHA. The PR above it shows only its own slice with no rebase. `sync` rebases onto `upstream/next` only, and only on request. The merge race stops. |
 | `Adopt`, `AdoptMessages` | Commits that a maintainer appended enter the local chain. A diverged fork branch is refused, and its commit is kept. A fork that is only behind is not an error. |
-| `LinkedWorktree` | The tool works in a checkout that is a `git worktree`, as the factory makes them. |
-| `Lease` | A live session that holds `.factory-lease` blocks every rewrite and every push. |
+| `LinkedWorktree` | The tool works in a checkout that is a `git worktree`, as `/new-feature` makes them. |
+| `Lease` | A live session that holds claude-gui's `.claude-gui-lease`, or an action of the app, blocks every rewrite and every push. |
 | `Names` | The slice branch name comes from one place and is parsed strictly. A branch with a similar name is not a slice. A branch that blocks the name is refused. |
 | `NoSilentForcePush` | A rewrite of a PR head that is in review, or whose state is not known, needs `--yes`. A fast-forward does not. |
 | `ContentIdentity` | A change of whitespace, of a file mode, of a binary file or of blank lines counts as a change. The user's git configuration cannot change a result. A failed commit leaves nothing behind. |

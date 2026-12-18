@@ -14,10 +14,8 @@ You render the figures that let a human see a feature work. Your output is a set
 `<worktree-root>/specs/gallery/` plus one section each in the figure page,
 `<worktree-root>/specs/gallery/gallery.md`. The gallery is the convention for anything a
 session produces for a human to look at: PNG, SVG, GIF, a small MP4, a CSV, a small HTML page.
-The projector links it into the vault at `~/projects/moose-factory/Gallery/<feature>`,
-transcludes the figure page into the feature note, and uses its headings as the thumbnail
-titles on the board; so a figure that is not in the gallery with a section on the page does not
-exist.
+The figure page is what the user is shown (claude-gui's Pages draws it with the pictures it
+names), so a figure that is not in the gallery with a section on the page does not exist.
 
 ## Input
 
@@ -31,8 +29,7 @@ no `## Showcase` section, return NEEDS_CONTEXT with that question rather than in
 ## Scope
 
 You write in exactly two places: `<worktree-root>/specs/gallery/` and, when you run the example,
-that example's own output directory. You edit no source, no test, no spec, no doc page, and no
-file in `~/projects/moose-factory`. You run no `make` and no build of any kind, you spawn no
+that example's own output directory. You edit no source, no test, no spec, and no doc page. You run no `make` and no build of any kind, you spawn no
 agent, and you run no write-side git command. A figure that needs a code change is not your job:
 report it under CONCERNS and render what you can.
 
@@ -252,11 +249,13 @@ range at that default. `--range step` makes a field that grows look constant.
 - `--warp [scale]` shows the deformed shape.
 - `--edges` draws the element edges.
 - `--orbit 360` turns a steady result (one timestep) into a 72-frame turntable.
-- `--still` writes one PNG of the last step. Use it for the board thumbnail.
+- `--still` writes one PNG of the last step. Use it for the poster.
 
-A video cannot be the board thumbnail, so give every `.mp4` a PNG of the same picture. Render it
-with `--still` to `<file>.png`, and embed the PNG in the section. Put the
-`[video](<file>.mp4)` link on the next line.
+A video cannot be a gallery picture, so give every `.mp4` a PNG of the same picture and stem.
+Render it with `--still` to `<file>.png`, and embed the PNG in the section. Put the
+`[video](<file>.mp4)` link on the next line. claude-gui's Videos tab takes the PNG of the same stem
+as the poster. Name a clip that checks a result (not one that demonstrates the feature)
+`qa-<name>.mp4`, which the Videos tab groups apart as a check.
 
 A video cannot be Read, so check it through its frames. Take three stills (the first frame, the
 middle frame and the last frame) and Read them:
@@ -316,7 +315,11 @@ short noun phrase that names what the figure shows, because it is what the board
 Take the content from the figure list's "what it shows and which claim it proves" text: the
 heading names the figure, the sentences say what is in the picture, the `Look at:` line points
 at the one thing that proves the claim, and the `Source:` line gives the worktree-relative path
-of the input, test, or gold file the picture came from plus the renderer you used. Every number
+of the input, test, or gold file the picture came from plus the renderer you used. When the
+picture came from an Exodus file inside the worktree (the example's `_out.e`, a gold `.e`), name
+that file on the `Source:` line by its worktree-relative path as well as the input: claude-gui
+gives a section whose `Source:` names a worktree `.e` an "Open in 3D" button. Never copy a large
+Exodus file into the gallery to get one. Every number
 in the prose is a number you computed or read this session, never one you carried over.
 
 Rewrite the section for a figure you re-rendered rather than adding a second one, and never

@@ -1,6 +1,6 @@
 ---
 name: civet-ci-failures
-description: Triage a red CIVET run on a moose, blackbear, or isopod pull request. First decides whether each failed job is caused by the branch or by CIVET's own environment (a conda, container, or download break that fails on everyone's PRs), then reads the failing tests and build errors for the jobs that are the branch's own. Use for "why is CI red", "CIVET failed", "fix the CI failure", "is this failure mine", a `ci-red` card on the factory board, a civet.inl.gov job URL, or before any amend that answers a CIVET failure.
+description: Triage a red CIVET run on a moose, blackbear, or isopod pull request. First decides whether each failed job is caused by the branch or by CIVET's own environment (a conda, container, or download break that fails on everyone's PRs), then reads the failing tests and build errors for the jobs that are the branch's own. Use for "why is CI red", "CIVET failed", "fix the CI failure", "is this failure mine", a red CI chip on a claude-gui board card, a civet.inl.gov job URL, or before any amend that answers a CIVET failure.
 ---
 
 # CIVET failures
@@ -52,4 +52,4 @@ Even with a readable log, classify the cause before you fix it. A `curl`, `git c
 - Mixed: fix only the branch's own failures, and name the widespread ones as left alone.
 - Unreadable or unexplained: say what you found and what you could not determine. Do not apply a remedy on a hunch.
 
-`scripts/civet_ci_failures.py` is a verbatim copy of `python/civet_ci_failures/civet_ci_failures.py` from idaholab/moose#33756 (merge commit `ec47809f1e`), kept in the meta-repo until every worktree's `moose/` carries it. `scripts/civet_triage.py` is local. The factory board runs the same triage: see `factory ci <feature>`.
+`scripts/civet_ci_failures.py` is a verbatim copy of `python/civet_ci_failures/civet_ci_failures.py` from idaholab/moose#33756 (merge commit `ec47809f1e`), kept in the meta-repo until every worktree's `moose/` carries it. `scripts/civet_triage.py` is local.

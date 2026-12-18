@@ -9,9 +9,9 @@
 #                                         so a worktree from before the page existed still gets
 #                                         a readable blueprint.html.
 #
-# The markdown is the contract that agents and the factory read; the page is the human's review
-# surface. Fails open: no jq, no node, no pandoc, or any error exits 0 so a view problem never
-# blocks work. Pack errors are printed; the previous blueprint.html is left in place.
+# The markdown is the contract that agents read; the page is the human's review surface, shown
+# in claude-gui's Pages (the app keeps a new version each time this hook repacks it). Fails
+# open: no jq, no node, no pandoc, or any error exits 0 so a view problem never blocks work. Pack errors are printed; the previous blueprint.html is left in place.
 
 input=$(cat)
 command -v jq >/dev/null 2>&1 || exit 0

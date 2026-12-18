@@ -138,7 +138,8 @@ Figure files are `<name>-<slug>.png` and match `^[A-Za-z0-9][A-Za-z0-9._ -]{0,95
 board refuses any other name. `gallery.md` (create it as `# Gallery: <name>` when absent) gets
 one `## Figure N. <title>` section per figure in the figure agent's shape: the `![](<file.png>)`
 line first, one or two sentences on what is in the picture, a `Look at:` line, and a `Source:`
-line naming the input and `exodus-view`. Below the figures one line points at the report:
+line naming the input, the Exodus file by its worktree-relative path (claude-gui then gives the
+section an "Open in 3D" button), and `exodus-view`. Below the figures one line points at the report:
 `Report: [<title>](<name>.html)`. A re-rendered figure rewrites its section rather than adding a
 second one. Finish with `open specs/gallery/<name>.html`.
 

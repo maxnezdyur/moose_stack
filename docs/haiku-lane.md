@@ -82,7 +82,7 @@ Legend: H = Haiku, O = Opus. "pilot" = switch on a scratch copy, adopt on the pa
 | moose-feature-loop, campaign-loop | O high, O medium | O | Orchestrators that spend implementer rounds and cluster hours; a misroute costs more than it saves |
 | research-loop reader, screener | O, Sonnet | H high | Extraction with a verifier behind it; reader p90 44K. About $70 per month to about $2 |
 | research-loop verifier, contrarian | O | O | The only check of meaning; contrarian p50 220K |
-| Skills (factory, compile-commands, moose-params, moose-docs, moose-view, civet-ci-failures, new-feature) | main session | no frontmatter change | A model key on an inline skill switches the whole session and re-caches it; a fork runs in the background and cannot ask you. Run them as Haiku sessions (section 9) when you want them cheap |
+| Skills (compile-commands, moose-params, moose-docs, moose-view, civet-ci-failures, new-feature) | main session | no frontmatter change | A model key on an inline skill switches the whole session and re-caches it; a fork runs in the background and cannot ask you. Run them as Haiku sessions (section 9) when you want them cheap |
 | moose-build, moose-blueprint, moose-grill, moose-input-writer, moose-ship, handoff | main session | no change | Design, physics, solver choices, public pushes, or they need the whole conversation |
 | Reference skills (review-protocol, run-tests, the four standards, obsidian-cli, obsidian-markdown) | inherit | no change | They inherit the host agent's model |
 | Vault /digest and the launchd run | Codex by default; Claude fallback on Opus high via a stale binary | pilot H high on the Claude engine; fix the binary now | Filing, extraction, drafting with a format gate. The script pins `~/.local/share/claude/versions/2.1.257`, which no longer exists, so it falls back to a 2026-09-01 copy that predates Haiku 5.5 and per-model autocompact |
@@ -208,7 +208,6 @@ Add a new section:
 No `--autocompact 100000` on any of these: a Haiku session can spawn Explore or a worktree agent, and the flag would reach them. The 200K per-model window from section 5 applies.
 
 ```sh
-alias fb='claude --model haiku --effort low -p "/factory"'
 cd ~/projects/moose-worktrees/<f> && claude --model haiku --effort low -p "/compile-commands"
 cd ~/projects/moose_stack && claude --model haiku --effort high "/new-feature <name>"
 cd ~/projects/moose_stack && claude --model haiku --effort high "/moose-pr-review <N>"   # orchestrator on haiku; code and AD reviewers stay opus by frontmatter

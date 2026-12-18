@@ -1172,7 +1172,7 @@ class Adopt(StackTest):
 
 
 class LinkedWorktree(StackTest):
-    def test_works_in_a_linked_worktree_as_the_factory_makes_them(self):
+    def test_works_in_a_linked_worktree_as_new_feature_makes_them(self):
         """A feature's moose/ is a `git worktree` of the main moose repository: its git
         directory, its rebase state and its HEAD are per worktree; its refs are shared."""
         lab = self.lab
@@ -1210,8 +1210,9 @@ class LinkedWorktree(StackTest):
         # The lease is read from the root of this worktree, not of the main checkout.
         other = subprocess.Popen(["sleep", "60"])
         try:
-            (root / ".factory-lease").mkdir()
-            (root / ".factory-lease" / "lease.json").write_text(json.dumps({"pid": other.pid}))
+            hold_session(lab, other.pid, "lw")
+            (root / ".claude-gui-lease").mkdir()
+            (root / ".claude-gui-lease" / "lease.json").write_text(json.dumps({"sessionId": "lw"}))
             self.refuse("push", "--all", contains="another session holds the lease")
         finally:
             other.kill()
@@ -1221,9 +1222,21 @@ class LinkedWorktree(StackTest):
 # --------------------------------------------------------------------------- lease
 
 
+def hold_session(lab, pid, session_id, job_id=None):
+    """A Claude Code session file, as ~/.claude/sessions/<pid>.json holds one."""
+    sessions = Path(lab.env["STACK_CLAUDE_HOME"]) / "sessions"
+    sessions.mkdir(parents=True, exist_ok=True)
+    record = {"sessionId": session_id, "pid": pid}
+    if job_id:
+        record["jobId"] = job_id
+    (sessions / ("%s.json" % pid)).write_text(json.dumps(record))
+
+
 class Lease(StackTest):
+    """The lease is claude-gui's: <worktree>/.claude-gui-lease/lease.json."""
+
     def _lease(self, record):
-        d = self.lab.wt / ".factory-lease"
+        d = self.lab.wt / ".claude-gui-lease"
         d.mkdir(exist_ok=True)
         (d / "lease.json").write_text(json.dumps(record))
 
@@ -1232,7 +1245,8 @@ class Lease(StackTest):
         lab.chain(2)
         other = subprocess.Popen(["sleep", "60"])
         try:
-            self._lease({"pid": other.pid, "session_id": "abc", "bg_id": None})
+            hold_session(lab, other.pid, "abc")
+            self._lease({"agentId": None, "sessionId": "abc"})
             lab.edit_line(4, "line04 fixed")
             lab.git("add", "shared.txt")
             tip = lab.sha("HEAD")
@@ -1251,30 +1265,39 @@ class Lease(StackTest):
     def test_lease_of_this_session_a_dead_owner_and_an_unknown_owner(self):
         lab = self.lab
         lab.chain(2)
-        self._lease({"pid": os.getpid(), "session_id": "mine"})
+        hold_session(lab, os.getpid(), "mine")
+        self._lease({"agentId": "mine0001", "sessionId": "mine"})
         lab.ok("push", "s1")                       # the test process is an ancestor of stack
         dead = subprocess.Popen(["true"])
         dead.wait()
-        self._lease({"pid": dead.pid})
+        hold_session(lab, dead.pid, "dead")
+        self._lease({"sessionId": "dead"})
         rc, out, err = lab.stack("push", "s2")
         self.assertEqual(rc, 0, err)
         self.assertIn("stale", err)
-        self._lease({"note": "no pid"})
+        self._lease({"agentId": "gone0001", "sessionId": "no-such-session"})
+        rc, out, err = lab.stack("push", "s2")      # a session that left no file is gone
+        self.assertEqual(rc, 0, err)
+        self.assertIn("stale", err)
+        self._lease({"note": "no session"})
         lab.write("s2.txt", "slice 2 fixed\n")
         lab.git("add", "s2.txt")
-        self.refuse("fix", "s2", "--squash", contains="names no owner")
+        self.refuse("fix", "s2", "--squash", contains="names no session")
+
+    def test_an_action_of_the_app_refuses(self):
+        lab = self.lab
+        lab.chain(1)
+        self._lease({"action": {"kind": "teardown", "startedAt": "2026-12-14T10:00:00Z"},
+                     "startedAt": "2026-12-14T10:00:00Z"})
+        self.refuse("push", "s1", contains=["holds this worktree for an action", "teardown"])
 
     def test_lease_owner_found_through_the_session_file(self):
         lab = self.lab
         lab.chain(1)
         other = subprocess.Popen(["sleep", "60"])
         try:
-            dead = subprocess.Popen(["true"])
-            dead.wait()
-            sessions = Path(lab.env["STACK_CLAUDE_HOME"]) / "sessions"
-            sessions.mkdir(parents=True)
-            (sessions / "x.json").write_text(json.dumps({"sessionId": "abc", "pid": other.pid}))
-            self._lease({"pid": dead.pid, "session_id": "abc"})   # the launcher pid is gone
+            hold_session(lab, other.pid, "a-resumed-conversation", job_id="abc12345")
+            self._lease({"agentId": "abc12345", "sessionId": None})  # the job id alone
             self.refuse("push", "s1", contains="another session holds the lease")
         finally:
             other.kill()
@@ -1678,10 +1701,11 @@ class RaceAndRecovery(StackTest):
         rc, out, err = lab.stack("fix", "s1")
         self.assertEqual(rc, 3)
         other = subprocess.Popen(["sleep", "60"])
-        lease = lab.wt / ".factory-lease"
+        lease = lab.wt / ".claude-gui-lease"
         try:
+            hold_session(lab, other.pid, "held")
             lease.mkdir()
-            (lease / "lease.json").write_text(json.dumps({"pid": other.pid}))
+            (lease / "lease.json").write_text(json.dumps({"sessionId": "held"}))
             held = "another session holds the lease"
             self.refuse("fix", "--continue", contains=held)
             self.refuse("fix", "--abort", contains=held)
@@ -1693,7 +1717,7 @@ class RaceAndRecovery(StackTest):
             lab.write("loose.txt", "x\n")
             lab.ok("park")
             lease.mkdir()
-            (lease / "lease.json").write_text(json.dumps({"pid": other.pid}))
+            (lease / "lease.json").write_text(json.dumps({"sessionId": "held"}))
             tip = lab.sha("HEAD")
             self.refuse("unpark", contains=held)
             self.assertEqual(lab.sha("HEAD"), tip)

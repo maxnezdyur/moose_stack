@@ -427,7 +427,6 @@ Rules for the script: give a haiku stage a yes/no schema, not a graded score (th
 Inline skills get no `model:` key. When a skill is cheap to run on Haiku, launch a session for it:
 
 ```sh
-alias fb='claude --model haiku --effort low -p "/factory"'          # a board or status skill
 claude --model haiku --effort high "/my-review-skill <N>"            # a dispatcher skill whose Opus children stay Opus by frontmatter
 claude --model haiku --effort high "/my-triage-skill <url>"          # diagnosis only; fix in an Opus session
 ```
@@ -599,7 +598,7 @@ const BATCHES = [
   { key: 'runners-scouts', files: ['.claude/agents/moose-scout.md','.claude/agents/moose-test-runner.md','.claude/skills/moose-run-tests/SKILL.md','.claude/skills/moose-params/SKILL.md','.claude/skills/compile-commands/SKILL.md','.claude/skills/moose-docs/SKILL.md'] },
   { key: 'orchestrators', files: ['.claude/agents/moose-feature-loop.md','.claude/agents/moose-pr-reviewer.md','.claude/agents/campaign-loop.md','.claude/skills/moose-build/SKILL.md','.claude/skills/moose-pr-review/SKILL.md','.claude/skills/campaign/SKILL.md'] },
   { key: 'planning-skills', files: ['.claude/skills/moose-blueprint/SKILL.md','.claude/skills/moose-grill/SKILL.md','.claude/skills/moose-input-writer/SKILL.md','.claude/skills/new-feature/SKILL.md','.claude/skills/moose-ship/SKILL.md','.claude/skills/civet-ci-failures/SKILL.md'] },
-  { key: 'ops-skills', files: ['.claude/skills/factory/SKILL.md','.claude/skills/handoff/SKILL.md','.claude/skills/moose-view/SKILL.md','.claude/skills/moose-code-standards/SKILL.md','.claude/skills/moose-doc-standards/SKILL.md','.claude/skills/moose-test-standards/SKILL.md','.claude/skills/moose-unit-test-standards/SKILL.md'] },
+  { key: 'ops-skills', files: ['.claude/skills/handoff/SKILL.md','.claude/skills/moose-view/SKILL.md','.claude/skills/moose-code-standards/SKILL.md','.claude/skills/moose-doc-standards/SKILL.md','.claude/skills/moose-test-standards/SKILL.md','.claude/skills/moose-unit-test-standards/SKILL.md'] },
 ]
 
 const classifyPrompt = (b) => `You are classifying parts of a Claude Code agent system for migration to Claude Haiku 5.5.
@@ -782,7 +781,7 @@ Save this as a file and pass its path to the workflow. Before you save it, chang
   - moose-scout opus/low (read-only search) - up to 3 cited matches
   - moose-test-runner opus/low (Bash Read Grep Glob) - builds/runs tests, classifies failures into routes
   - moose-test-writer opus/medium, moose-unit-test-writer opus/low, moose-docs-writer opus/medium, moose-figure opus/medium (330 lines; renders figures via scripts)
-- Skills with effort frontmatter: compile-commands low, factory low, handoff low, moose-docs low; moose-build medium, moose-pr-review medium, moose-ship medium, new-feature medium; campaign high, moose-blueprint high, moose-input-writer high, moose-view high. Global skills: commit (model: sonnet, effort medium), worktree low, explainer-video high.
+- Skills with effort frontmatter: compile-commands low, handoff low, moose-docs low; moose-build medium, moose-pr-review medium, moose-ship medium, new-feature medium; campaign high, moose-blueprint high, moose-input-writer high, moose-view high. Global skills: commit (model: sonnet, effort medium), worktree low, explainer-video high.
 - Work vault (`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Work/.claude`): skills digest (116 lines, chief-of-staff pass, runs via launchd automation `work-digest.sh`), process-recordings (56 lines, mlx_whisper transcription + filing), obsidian-cli, obsidian-markdown. No agents. No model settings. Automation: com.maxnezdyur.work-digest.plist.
 - Usage mix (local stats-cache through 2026-09-17, cache reads dominate): fable-5 6.1B cache-read, opus-5 5.75B, opus-4-7 1.9B, fable-5-1 1.74B, sonnet-5 0.27B, haiku-4-5 0.004B. Haiku is essentially unused today. Output tokens: fable-5 24.7M, opus-5 20.4M, fable-5-1 15.5M.
 

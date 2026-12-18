@@ -1,8 +1,7 @@
 # blueprint.md format
 
 The blueprint is one markdown file, `<worktree-root>/specs/blueprint.md`. It is the contract:
-agents read it whole (about 15 KB), the factory reads its frontmatter, its work-plan JSON and its
-unticked clarification boxes, and `/moose-build` updates the status fields in its JSON block. The
+agents read it whole (about 15 KB), and `/moose-build` updates the status fields in its JSON block. The
 human reads `specs/blueprint.html` instead: the packed copy of the hand-written review page
 `specs/blueprint-page.html` (format: `page-format.md`), which the `render-blueprint.sh` hook packs
 on every save of the page source. Never edit the packed HTML. `example-blueprint.md` here is a

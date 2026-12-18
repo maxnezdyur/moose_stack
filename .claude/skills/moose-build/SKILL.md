@@ -1,6 +1,6 @@
 ---
 name: moose-build
-description: Drives one MOOSE feature from specs/blueprint.md to a green tree with the standing gates passed, docs gated, and a clean-context review whose findings are applied before it stops; execution is the moose-feature-loop agent. Use for "/moose-build [blueprint.md] [--core] [--verify N] [--verify-only] [--auto]", "build the blueprint", "build this feature". --auto (from /moose-auto) asks nothing and stops where it would ask. Manual invoke only; ends at a suggested commit message and never commits.
+description: Drives one MOOSE feature from specs/blueprint.md to a green tree with the standing gates passed, docs gated, and a clean-context review whose findings are applied before it stops; execution is the moose-feature-loop agent. Use for "/moose-build [blueprint.md] [--core] [--verify N] [--verify-only] [--auto]", "build the blueprint", "build this feature". --auto asks nothing and stops where it would ask. Manual invoke only; ends at a suggested commit message and never commits.
 argument-hint: "[blueprint.md] [--core] [--verify N] [--verify-only] [--auto]"
 effort: medium
 ---
@@ -20,7 +20,7 @@ top-level submodule, and `<meta-root>` the worktree root (the directory holding 
 ## Usage and refusals
 
 `$ARGUMENTS` is `[blueprint.md] [--core] [--verify N] [--verify-only] [--auto]`; the blueprint defaults to `<worktree-root>/specs/blueprint.md`.
-`--auto` is the autonomous run of `/moose-auto`; see "Auto mode". `--verify N` sets the number of claim
+`--auto` is an autonomous run with no human present; see "Auto mode". `--verify N` sets the number of claim
 testers (default 3; 0 skips B7). `--verify-only` is for a build whose newest record is `GOAL_MET`: it reads
 the blueprint, skips the loop, the docs pass and Gate B, captures the after proofs and runs the claim round
 (see "Proof and claim round") on the built tree, runs the review only when the round repaired code, and
@@ -28,11 +28,13 @@ writes a new record.
 Refuse when there is no blueprint ("No blueprint found. Run `/moose-blueprint` first."), when the current
 directory is not inside a `/new-feature` worktree (walk up to a `.git` file beside `moose/`, `blackbear/`, and
 `isopod/`), or when `--core` is given and the doc plan says `Needed: yes`. `--core` skips only the docs
-gate (DG); every other gate runs in full. Refuse also when `<meta-root>/.factory-lease` exists and its
-`{bg_id, session_id, pid}` names a live session that is not this one: print that the workspace is held
-and stop, because two builds in one worktree fight over `specs/blueprint.md`, one conda env and one git
-index (a lease whose owner process is gone is reported as stale, never stolen; the user clears it with
-`~/projects/moose_stack/factory/factory release <feature>`).
+gate (DG); every other gate runs in full. Refuse also when `<meta-root>/.claude-gui-lease/lease.json`
+names a live session that is not this one (its `agentId` is the `jobId`, or its `sessionId` the
+`sessionId`, of a `~/.claude/sessions/*.json` whose `pid` is alive), or carries an `action` (claude-gui
+is running checks or removing the worktree): print that the workspace is held and stop, because two
+builds in one worktree fight over `specs/blueprint.md`, one conda env and one git index. A lease whose
+session is gone is reported as stale, never removed; claude-gui clears it at its next start in the
+unit, and the user stops a live agent on the unit's page.
 
 ## Diff base
 
@@ -46,9 +48,7 @@ HEAD, plus the untracked files.
   again. Take the base from the stack script, one time, before anything else runs:
 
   ```bash
-  cfg="${MOOSE_FACTORY_CONFIG:-$HOME/.config/moose-factory/config.toml}"
-  meta_repo="$(sed -n -e 's/[[:space:]]*#.*$//' -e 's/^[[:space:]]*meta_repo[[:space:]]*=[[:space:]]*//p' "$cfg" 2>/dev/null | head -n 1 | tr -d '"')"
-  meta_repo="${meta_repo:-$HOME/projects/moose_stack}"; meta_repo="${meta_repo/#\~/$HOME}"
+  meta_repo="${MOOSE_STACK:-$HOME/projects/moose_stack}"
   STACK="$meta_repo/scripts/stack"
   "$STACK" -C <meta-root>/<scope> base
   ```
@@ -126,7 +126,7 @@ regression goes through repair instead.
 
 With `--auto`, no human is present, so the build asks nothing and lowers no bar. Every gate,
 criterion, cap and refusal stays as written. A blueprint approved by auto mode is legal: its
-`blueprint_approved` record says `by: auto`.
+`## Amendments` line says "approved by auto mode".
 
 - `STALLED(state)`: do not ask. Stop, and report the unmet criteria and what was tried. Never
   extend the cap and never simplify the spec on your own.
@@ -170,9 +170,13 @@ like any other unit; the evidence is that every file the unit names exists in `<
 `specs/gallery/gallery.md` has a `## Figure` section for each. Check that yourself with Read and Glob when the loop
 returns, since nothing else does. A showcase unit never blocks C1 to C6 and never gates the run: a figure that
 did not render is a `SHOWCASE:` line saying which file is missing and the agent's reason, and the build still
-reports its real status. The files are gitignored, so they are never committed; the board links them from the
-feature's card through `~/projects/moose-factory/Gallery/<feature>`, and `/moose-ship` attaches the ones a
-proof names to the PR.
+reports its real status. The files are gitignored, so they are never committed. claude-gui reads
+`specs/gallery/` live into the unit's Gallery and Videos tabs, so a figure or a video needs no call while the
+build runs. At the end of the build, once, call `mcp__gui__show` on `specs/gallery/gallery.md` with `title`
+`Gallery: <feature> (built)`, `note` the figure to look at first, and `status` the terminal status: that
+snapshot keeps the pictures it names as a version the user can answer from after the worktree is gone. Never
+call it on a single figure or video (a shown video loses its poster and chapters). Outside claude-gui the tool
+does not exist; skip the call. `/moose-ship` attaches the figures a proof names to the PR.
 
 ## Proof
 
@@ -268,9 +272,7 @@ commit message that carries no test count, no gate result and no review count; t
 `<meta-root>/.claude/cache/moose-build-<run_label>.json` as
 `{"runId": "<run_label>", "status": "<terminal status>", "report": "<text>"}`; the session-context hook
 shows the newest record after a compaction. The run is interruptible at any point: the loop's SendMessages
-and the status fields in the blueprint show where it is. Then run `~/projects/moose_stack/factory/factory board`
-(absolute path; no `factory/` exists in this worktree) so the card moves to its new lane, and say which lane in one
-line; a card left in the old lane is the first thing asked about after a build.
+and the status fields in the blueprint show where it is.
 
 Then write the handoff, `<meta-root>/specs/handoff.md`, seeding it from
 `<meta-root>/.claude/skills/handoff/references/handoff-template.md` when it is absent: rewrite
@@ -281,6 +283,5 @@ set `updated`. Never delete or edit a line already in an append-only section (th
 `.claude/skills/handoff/references/handoff-rules.md`). A worktree's `.claude/` is frozen at the day it
 was created, so both reference files are often absent there: fall back to
 `~/projects/moose_stack/.claude/skills/handoff/references/`, which is canonical, and if the seven
-headings are still out of reach write them from the table in `/handoff`. `factory refresh-pipeline
-<feature>` is the real repair. On `STALLED` or `BLOCKED` write the handoff from the loop's `HANDOFF:`
+headings are still out of reach write them from the table in `/handoff`. On `STALLED` or `BLOCKED` write the handoff from the loop's `HANDOFF:`
 block before reporting, because that is the moment the next session needs it.

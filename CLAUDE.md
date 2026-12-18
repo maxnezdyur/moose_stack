@@ -22,7 +22,6 @@ Meta-repo that pins four forks as submodules: `moose/`, `blackbear/`, `isopod/`,
 - For each review conversation a fix answers, draft a one- or two-sentence reply that says what changed and in which commit. I post it.
 - Never rebase or force-push a PR in review without asking me first. A conflict with `next` is the one reason to do it; say in the PR that the push is a rebase only.
 - In an epic worktree (`specs/epic.md` exists; a chain of dependent PRs, see `/moose-epic`), a PR fix goes through `scripts/stack fix`, which `/moose-epic fix <id>` runs, never through an amend. There, never run `git rebase`, `git commit --amend`, `git stash`, a forced `git push`, or `gh pr ready` by hand. A slice in review takes the fix as a new commit.
-- `/moose-auto` does not run an epic.
 
 ## CIVET precheck facts
 

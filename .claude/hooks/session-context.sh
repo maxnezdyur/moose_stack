@@ -131,41 +131,6 @@ else
   echo "  record: $last"
 fi
 
-# Factory card: the head block of the note the board last generated for this
-# worktree (lane, PR state, the one next move, the gates), capped at 16 lines.
-# `--head` is load-bearing: the first 12 lines of the whole note are frontmatter,
-# and the next move sits just below that cut. The cap is 16, not 12: a head block
-# is 13 lines for every card, so 12 cut the last gate (`teardown`) off every
-# injection. Fails open and silent: no projector, no vault, or no note for this
-# feature prints nothing at all. The card is as of the last `factory board` run,
-# never as of now.
-#
-# The projector is called by absolute path, because a worktree has no factory/ of
-# its own, and that path is resolved, never a literal: the `meta_repo` key of this
-# machine's ~/.config/moose-factory/config.toml ($MOOSE_FACTORY_CONFIG overrides
-# the location), and $HOME/projects/moose_stack when the file or the key is
-# absent. No user name appears here, so the same hook works on every machine. A
-# checkout at any other path needs that key, because this hook cannot walk up to
-# the checkout the way tool/config.py does; factory/install.sh writes it.
-factory_config="${MOOSE_FACTORY_CONFIG:-$HOME/.config/moose-factory/config.toml}"
-meta_repo=""
-if [ -r "$factory_config" ]; then
-  meta_repo="$(sed -n -e 's/[[:space:]]*#.*$//' \
-                      -e 's/^[[:space:]]*meta_repo[[:space:]]*=[[:space:]]*//p' \
-                      "$factory_config" 2>/dev/null | head -n 1 | tr -d '"')"
-fi
-meta_repo="${meta_repo:-$HOME/projects/moose_stack}"
-meta_repo="${meta_repo/#\~/$HOME}"
-factory_bin="$meta_repo/factory/factory"
-if [ "$kind" = "feature worktree" ] && [ -x "$factory_bin" ]; then
-  feature="$(basename "$root")"
-  card="$("$factory_bin" status "$feature" --head 2>/dev/null | head -n 16)" || card=""
-  if [ -n "$card" ]; then
-    echo "factory card ($feature), as of the last \`factory board\` run:"
-    printf '%s\n' "$card"
-  fi
-fi
-
 # Handoff: the two rewrite sections of <worktree>/specs/handoff.md, which is
 # where the previous session left what is green, what is red, and the ordered
 # next steps. The append-only sections (Do not repeat, Decisions, Gotchas, Map,
